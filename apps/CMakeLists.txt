@@ -20,10 +20,8 @@ macro(add_app exec_name)
   endif()
 endmacro(add_app)
 
-add_app(webget)
 add_app(tcp_native)
 add_app(tcp_ipv4)
-add_app(ip_raw)
 add_app(tcp_eth_udp)
 add_app(fun_router)
 add_app(webpaint
