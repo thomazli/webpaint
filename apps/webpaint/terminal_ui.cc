@@ -119,7 +119,6 @@ void editorProcessKeypress() {
                 E.cx++;
             }
             break;
-        //case arrow: update saved cursor position
         //case space: send space
         //case r: rotate color
     }
