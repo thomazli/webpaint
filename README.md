@@ -13,6 +13,8 @@ be posted publicly by anybody.
 
 Website: https://cs144.stanford.edu
 
+Before setting up build system, copy your own `/src` folder into the root directory of the repo.
+ 
 To set up the build system: `cmake -S . -B build`
 
 To compile: `cmake --build build`
