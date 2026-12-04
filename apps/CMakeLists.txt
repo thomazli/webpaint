@@ -26,4 +26,7 @@ add_app(tcp_ipv4)
 add_app(ip_raw)
 add_app(tcp_eth_udp)
 add_app(fun_router)
-add_app(webpaint)
+add_app(webpaint
+  webpaint/canvas.cc
+  webpaint/network.cc
+  webpaint/terminal_ui.cc)

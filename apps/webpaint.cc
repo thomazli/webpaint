@@ -1,5 +1,8 @@
 #include "debug.hh"
 #include "tcp_imp_socket.hh"
+#include "webpaint/canvas.hh"
+#include "webpaint/network.hh"
+#include "webpaint/terminal_ui.hh"
 
 #include <iostream>
 #include <queue>
