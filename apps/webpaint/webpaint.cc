@@ -2,11 +2,13 @@
 #include "tcp_imp_socket.hh"
 
 #include <iostream>
+#include <queue>
 #include <string>
 #include <vector>
-#include <queue>
 
 using namespace std;
+
+namespace {
 
 // this uses "," as the delimeter but change it to something else if any of the color codes contain ","
 struct Cell{
@@ -15,20 +17,20 @@ struct Cell{
     uint64_t version; 
 
     // serialise this cell 
-    string cell_to_string() {
+    string cell_to_string() const {
         return std::to_string(pos) + "," + color + "," + std::to_string(version);
     }
 
     // deserialise a string to populate this cell 
-    void string_to_cell( string str ) {
+    void string_to_cell( const string& str ) {
         // get all the substrings
         vector<string> substrs; 
         size_t start = 0;
-        size_t end = str.find(",");
+        size_t end = str.find(',');
         while (end != std::string::npos) {
             substrs.push_back(str.substr(start, end - start)); 
             start = end + 1; 
-            end = str.find(",", start);
+            end = str.find(',', start);
         }
         substrs.push_back(str.substr(start));
 
@@ -38,7 +40,7 @@ struct Cell{
         }
 
         // pos
-        unsigned long val = stoul(substrs[0]);
+        uint64_t val = stoul(substrs[0]);
         if (val > UINT16_MAX) {
             throw out_of_range("string_to_cell: invalid cell position");
         }
@@ -70,14 +72,14 @@ void test_cell_serialising() {
 
 // takes a cell and sends it as an update on the bytestream
 // delimeter between cells is the '\x1F' character
-void send_update( struct Cell cell, CS144TCPSocket sock ) {
+void send_update( const struct Cell& cell, CS144TCPSocket sock ) {
     string update_string = cell.cell_to_string() + '\x1F';
     sock.write_all(update_string);
 }
 
 // given a new cell, apply the update
 void apply_update( struct Cell new_cell ) {
-
+    (void) new_cell;
 }
 
 // given the string to process, applies updates + deletes all applied updates
@@ -94,20 +96,20 @@ void process_incoming( string& str ) {
     }
 
     // clear complete updates from the stream, leaves only incomplete updates
-    str.erase( 0, start )
+    str.erase( 0, start );
 
     // go through all substrings and apply updates
     while (!substrs.empty()) {
-        string this = substrs.front();
+        string cur = substrs.front();
         substrs.pop();
 
-        if ( this == "" ) {
+        if ( cur == "" ) {
             continue;
         }
 
         else {
             struct Cell incoming_cell;
-            incoming_cell.string_to_cell( this );
+            incoming_cell.string_to_cell( cur );
             apply_update(incoming_cell); 
         }
 
@@ -120,6 +122,8 @@ void program_body( const string& friend_ip ) {
     // initialising connection
     CS144TCPSocket sock;
     // i'm guessing one person needs to open and then the other person sends a connect request?? 
+
+}
 
 }
 
