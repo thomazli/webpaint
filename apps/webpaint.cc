@@ -6,5 +6,5 @@ int main() {
     cout << "Hi" << '\n';
     return 0;
 
-    // testing to see if i can merge changes properlyw
+    // testing to see if i can merge changes properly
 }
