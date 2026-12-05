@@ -1,6 +1,12 @@
-Stanford CS 144 Networking Lab
-==============================
+`webpaint`: real-time collaborative painting over TCP!
+====================================================
 
+# Design
+- `Canvas` handles the internal state of the drawing surface. You can call `paint_cell()` to paint a cell on the canvas with the desired color locally, or use `apply_update()` to merge a received cell update to your own board. 
+- `Network` maintains all the TCP connections with all peers, and supports `broadcast_update()` to send a cell update message to all peers and `receive_updates()` to get the received cell updates.
+- `TerminalUI` draws the internal canvas on the terminal screen, and handles user input from the keyboard.
+
+# Build from source
 These labs are open to the public under the (friendly, but also mandatory)
 condition that to preserve their value as a teaching tool, solutions not
 be posted publicly by anybody.

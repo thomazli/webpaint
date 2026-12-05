@@ -1,0 +1,45 @@
+#include "canvas.hh"
+
+#include <stdexcept>
+
+using namespace std;
+
+// serialise this cell
+string Cell::cell_to_string() const
+{
+  return to_string( pos ) + "," + color + "," + to_string( version );
+}
+
+// deserialise a string to populate this cell
+void Cell::string_to_cell( const string& str )
+{
+  // get all the substrings
+  vector<string> substrs;
+  size_t start = 0;
+  size_t end = str.find( ',' );
+  while ( end != string::npos ) {
+    substrs.push_back( str.substr( start, end - start ) );
+    start = end + 1;
+    end = str.find( ',', start );
+  }
+  substrs.push_back( str.substr( start ) );
+
+  // populate Cell struct with error checks
+  if ( substrs.size() != 3 ) {
+    throw runtime_error( "string_to_cell: invalid string" );
+  }
+
+  // pos
+  uint64_t val = stoul( substrs[0] );
+  if ( val > UINT16_MAX ) {
+    throw out_of_range( "string_to_cell: invalid cell position" );
+  }
+  pos = static_cast<uint16_t>( val );
+
+  // color
+  color = substrs[1];
+
+  // version
+  version = stoull( substrs[2] );
+}
+

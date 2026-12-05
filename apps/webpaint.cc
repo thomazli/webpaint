@@ -4,6 +4,7 @@
 #include "webpaint/network.hh"
 #include "webpaint/terminal_ui.hh"
 
+#include <cstddef>
 #include <iostream>
 #include <queue>
 #include <string>
@@ -11,51 +12,11 @@
 
 using namespace std;
 
+constexpr size_t DEFAULT_WIDTH = 80;
+constexpr size_t DEFAULT_HEIGHT = 24;
+
 namespace {
 
-// this uses "," as the delimeter but change it to something else if any of the color codes contain ","
-struct Cell{
-    uint16_t pos; // position in grid
-    string color;
-    uint64_t version; 
-
-    // serialise this cell 
-    string cell_to_string() const {
-        return std::to_string(pos) + "," + color + "," + std::to_string(version);
-    }
-
-    // deserialise a string to populate this cell 
-    void string_to_cell( const string& str ) {
-        // get all the substrings
-        vector<string> substrs; 
-        size_t start = 0;
-        size_t end = str.find(',');
-        while (end != std::string::npos) {
-            substrs.push_back(str.substr(start, end - start)); 
-            start = end + 1; 
-            end = str.find(',', start);
-        }
-        substrs.push_back(str.substr(start));
-
-        // populate Cell struct with error checks
-        if (substrs.size() != 3) {
-            throw runtime_error("string_to_cell: invalid string");
-        }
-
-        // pos
-        uint64_t val = stoul(substrs[0]);
-        if (val > UINT16_MAX) {
-            throw out_of_range("string_to_cell: invalid cell position");
-        }
-        pos = static_cast<uint16_t>(val);
-
-        // color
-        color = substrs[1];
-
-        // version
-        version = stoull(substrs[2]);
-    }
-};
 
 void test_cell_serialising() {
     struct Cell cell1;
@@ -125,6 +86,20 @@ void program_body( const string& friend_ip ) {
     // initialising connection
     CS144TCPSocket sock;
     // i'm guessing one person needs to open and then the other person sends a connect request?? 
+
+
+    Canvas canvas(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+    Network network;
+
+    // game loop
+    while (true) {
+
+        // get input
+
+        // if (key == )
+        Cell updated_cell = canvas.paint_cell(uint16_t pos, const std::string &color);
+        network.broadcast_update(updated_cell);
+    }
 
 }
 
