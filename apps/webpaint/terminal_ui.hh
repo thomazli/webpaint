@@ -4,6 +4,8 @@ public:
 
     void render(const Canvas& canvas);
 
-    void get_input();
-    void 
+    void get_input(); 
+private:
+    size_t cursor_pos {};
+    std::string cursor_color {};
 };
