@@ -1,3 +1,7 @@
+#pragma once
+
+#include "canvas.hh"
+
 class TerminalUI {
 public:
     TerminalUI();
