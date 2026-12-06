@@ -14,6 +14,9 @@ public:
   void broadcast_update( const Cell& cell );
   std::vector<Cell> receive_updates();
 
+  //for poll(): receive_updates() won't block once this fd is readable
+  int fd_num() const {return socket_.fd_num();}
+
 private:
   UDPTCPSocket socket_;
 
