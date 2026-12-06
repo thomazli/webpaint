@@ -37,14 +37,14 @@ struct PaletteEntry
 
 // Brush colors, in the order `r` cycles through them.
 constexpr array<PaletteEntry, 8> PALETTE { {
-  { "red", "41" },
-  { "green", "42" },
-  { "yellow", "43" },
-  { "blue", "44" },
-  { "magenta", "45" },
-  { "cyan", "46" },
-  { "white", "47" },
-  { "black", "40" },
+  { .name = "red", .bg_code = "41" },
+  { .name = "green", .bg_code = "42" },
+  { .name = "yellow", .bg_code = "43" },
+  { .name = "blue", .bg_code = "44" },
+  { .name = "magenta", .bg_code = "45" },
+  { .name = "cyan", .bg_code = "46" },
+  { .name = "white", .bg_code = "47" },
+  { .name = "black", .bg_code = "40" },
 } };
 
 constexpr string_view DEFAULT_BG = "49"; // unpainted / erased cells
@@ -127,7 +127,7 @@ int TerminalUI::input_fd()
 void TerminalUI::render( const Canvas& canvas ) const
 {
   string out;
-  out.reserve( width_ * height_ * 2 + 256 );
+  out.reserve( ( width_ * height_ * 2 ) + 256 );
 
   out += "\x1b[?25l"; // hide cursor while drawing
   out += "\x1b[H";
@@ -136,7 +136,7 @@ void TerminalUI::render( const Canvas& canvas ) const
   for ( size_t y = 0; y < height_; y++ ) {
     string_view current {};
     for ( size_t x = 0; x < width_; x++ ) {
-      const Cell& cell = canvas.get_cell( static_cast<uint16_t>( y * width_ + x ) );
+      const Cell& cell = canvas.get_cell( static_cast<uint16_t>( ( y * width_ ) + x ) );
       const string_view code = bg_code( cell.color );
       if ( code != current ) {
         out += "\x1b[";
@@ -151,14 +151,14 @@ void TerminalUI::render( const Canvas& canvas ) const
       out += "\r\n"; // OPOST is off, so needs \r to carriage return
     }
   }
-  
+
   out += move_to( cursor_y_, cursor_x_ );
   out += "\x1b[?25h"; // show cursor
 
   write_all( out );
 }
 
-int TerminalUI::read_key() const
+int TerminalUI::read_key()
 {
   char c {};
   const ssize_t n = ::read( STDIN_FILENO, &c, 1 );
@@ -175,7 +175,7 @@ int TerminalUI::read_key() const
 
   // Escape sequence: ESC [ A  or  ESC O A (application cursor mode)
   array<char, 2> seq {};
-  if ( ::read( STDIN_FILENO, &seq[0], 1 ) != 1 || ::read( STDIN_FILENO, &seq[1], 1 ) != 1 ) {
+  if ( ::read( STDIN_FILENO, seq.data(), 1 ) != 1 || ::read( STDIN_FILENO, &seq[1], 1 ) != 1 ) {
     return '\x1b';
   }
   if ( seq[0] == '[' || seq[0] == 'O' ) {
@@ -198,7 +198,7 @@ int TerminalUI::read_key() const
 UserInput TerminalUI::get_input()
 {
   UserInput input;
-  const uint16_t pos = static_cast<uint16_t>( cursor_y_ * width_ + cursor_x_ );
+  const auto pos = static_cast<uint16_t>( ( cursor_y_ * width_ ) + cursor_x_ );
 
   switch ( read_key() ) {
     case CTRL_KEY( 'q' ):

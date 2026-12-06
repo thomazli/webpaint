@@ -1,14 +1,10 @@
 #include "network.hh"
 #include "address.hh"
 #include "canvas.hh"
-#include "tcp_config.hh"
-#include "tcp_over_ip.hh"
-#include "wrapping_integers.hh"
 
 #include <cstdint>
 #include <iostream>
 #include <queue>
-#include <random>
 #include <sys/types.h>
 #include <vector>
 
@@ -46,7 +42,7 @@ void Network::broadcast_update( const Cell& cell )
 std::vector<Cell> Network::receive_updates()
 {
   string buffer( 4096, '\0' );
-  socket_.read(buffer);
+  socket_.read( buffer );
   incoming_buffer_ += buffer;
   return process_incoming();
 }
@@ -79,11 +75,9 @@ vector<Cell> Network::process_incoming()
       continue;
     }
 
-    else {
-      struct Cell incoming_cell;
-      incoming_cell.string_to_cell( cur );
-      updates.push_back(incoming_cell);
-    }
+    struct Cell incoming_cell;
+    incoming_cell.string_to_cell( cur );
+    updates.push_back( incoming_cell );
   }
 
   return updates;

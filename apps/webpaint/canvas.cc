@@ -68,11 +68,12 @@ bool Canvas::apply_update( const Cell& new_cell )
        || ( new_cell.version == cur_cell.version && new_cell.color > cur_cell.color ) ) {
     cur_cell = new_cell;
     return true;
-  } else {
-    return false;
   }
+
+  return false;
 }
 
-const Cell& Canvas::get_cell(uint16_t pos) const {
-  return cells_.at(pos);
+const Cell& Canvas::get_cell( uint16_t pos ) const
+{
+  return cells_.at( pos );
 }

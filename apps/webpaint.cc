@@ -1,5 +1,4 @@
 #include "address.hh"
-#include "debug.hh"
 #include "webpaint/canvas.hh"
 #include "webpaint/network.hh"
 #include "webpaint/terminal_ui.hh"
@@ -37,7 +36,6 @@ namespace {
 //     cout << "Cell 2: " << cell2.cell_to_string() << endl; // should be the same output as cell 1
 // }
 
-
 void program_body( const string& mode, const string& friend_ip = "" )
 {
   // Set up network (one server one client for now)
@@ -57,43 +55,44 @@ void program_body( const string& mode, const string& friend_ip = "" )
 
   Canvas canvas( DEFAULT_WIDTH, DEFAULT_HEIGHT );
 
-  
-  TerminalUI ui(DEFAULT_WIDTH, DEFAULT_HEIGHT); //init terminal
-  ui.render(canvas); //render terminal canvas
+  TerminalUI ui( DEFAULT_WIDTH, DEFAULT_HEIGHT ); // init terminal
+  ui.render( canvas );                            // render terminal canvas
   bool running = true;
-  while ( running ) { //MAIN GAME LOOP
+  while ( running ) { // MAIN GAME LOOP
     // create two pollfd structs, one for your keyboard input and one for your TCP socket to peer/friend
-    array<pollfd, 2> fds{{{TerminalUI::input_fd(), POLLIN, 0}, {network.fd_num(), POLLIN, 0}}}; //refer to https://www.man7.org/linux/man-pages/man2/poll.2.html
-    //sleeps untill one of the fds has new data (keyboard input / tcp received data)
-    if (poll(fds.data(), fds.size(), -1) < 0) { // poll() returns negative on error
-      if (errno == EINTR) { //EINTR is not a "real" error so we arm loop again
+    array<pollfd, 2> fds {
+      { { TerminalUI::input_fd(), POLLIN, 0 },
+        { network.fd_num(), POLLIN, 0 } } }; // refer to https://www.man7.org/linux/man-pages/man2/poll.2.html
+    // sleeps untill one of the fds has new data (keyboard input / tcp received data)
+    if ( poll( fds.data(), fds.size(), -1 ) < 0 ) { // poll() returns negative on error
+      if ( errno == EINTR ) {                       // EINTR is not a "real" error so we arm loop again
         continue;
       }
-      throw runtime_error("poll failed");
+      throw runtime_error( "poll failed" );
     }
-    if (fds[0].revents & POLLIN) { //if keyboard ([0].revents) input is readable (POLLIN=true):
-      const UserInput input = ui.get_input(); //get keyboard input
-      if (input.type == UserInput::Type::Quit) { //if user pressed ctrl-q to quit:
-        running = false; //exit loop
-      } else if (input.type == UserInput::Type::Paint) { //if user pressed space to paint:
-        const Cell updated_cell = canvas.paint_cell(input.pos, input.color); //paint to the array using input
-        network.broadcast_update(updated_cell); //broadcast to peer/friend
+    if ( fds[0].revents & POLLIN ) {               // if keyboard ([0].revents) input is readable (POLLIN=true):
+      const UserInput input = ui.get_input();      // get keyboard input
+      if ( input.type == UserInput::Type::Quit ) { // if user pressed ctrl-q to quit:
+        running = false;                           // exit loop
+      } else if ( input.type == UserInput::Type::Paint ) {                     // if user pressed space to paint:
+        const Cell updated_cell = canvas.paint_cell( input.pos, input.color ); // paint to the array using input
+        network.broadcast_update( updated_cell );                              // broadcast to peer/friend
       }
     }
 
-    //receive updates from network
-    if (running && (fds[1].revents & (POLLIN | POLLHUP | POLLERR))) {
-      for (const Cell& cell:network.receive_updates()) {
-        canvas.apply_update(cell);
+    // receive updates from network
+    if ( running && ( fds[1].revents & ( POLLIN | POLLHUP | POLLERR ) ) ) {
+      for ( const Cell& cell : network.receive_updates() ) {
+        canvas.apply_update( cell );
       }
-      if (false) {
-        //TODO: do peer management stuff (im not sure what the implementation is)
-        running = false; //exit loop
+      if ( false ) {
+        // TODO: do peer management stuff (im not sure what the implementation is)
+        running = false; // exit loop
       }
     }
 
-    if (running) { //if not planning to exit:
-      ui.render(canvas); //update screen render
+    if ( running ) {       // if not planning to exit:
+      ui.render( canvas ); // update screen render
     }
   }
 }

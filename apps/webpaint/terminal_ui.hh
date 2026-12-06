@@ -10,7 +10,7 @@
 // what user asked for with one keypress
 struct UserInput
 {
-  enum class Type
+  enum class Type : std::uint8_t
   {
     None,  // no key, or a key that only moved the cursor / changed the brush
     Paint, // paint `pos` with `color`
@@ -30,6 +30,8 @@ public:
 
   TerminalUI( const TerminalUI& ) = delete;
   TerminalUI& operator=( const TerminalUI& ) = delete;
+  TerminalUI( TerminalUI&& ) = delete;
+  TerminalUI& operator=( TerminalUI&& ) = delete;
 
   // redraw canvas and the cursor.
   void render( const Canvas& canvas ) const;
@@ -48,5 +50,5 @@ private:
   size_t color_index_ {};
   termios orig_termios_ {};
 
-  int read_key() const;
+  static int read_key();
 };

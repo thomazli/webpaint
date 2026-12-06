@@ -12,15 +12,12 @@
 #include <iostream>
 #include <utility>
 
-using namespace std;
-
-
 // Generate a new random Ethernet address (used for the network interface)
 inline EthernetAddress random_host_ethernet_address()
 {
   EthernetAddress addr;
   for ( auto& byte : addr ) {
-    byte = random_device()(); // use a random local Ethernet address
+    byte = std::random_device()(); // use a random local Ethernet address
   }
   addr.at( 0 ) |= 0x02; // "10" in last two binary digits marks a private Ethernet address
   addr.at( 0 ) &= 0xfe;
@@ -53,12 +50,12 @@ public:
 
   // Read a user datagram's payload and de-encapsulate Ethernet and then IP,
   // to produce a TCP message (a TCPSenderMessage + TCPReceiverMessage)
-  optional<TCPMessage> read()
+  std::optional<TCPMessage> read()
   {
     tick_network_interface(); // inform NetworkInterface that time has passed
 
     if ( not interface_.datagrams_received().empty() ) {
-      throw runtime_error( "internal error: read() called, but interface already has datagrams ready" );
+      throw std::runtime_error( "internal error: read() called, but interface already has datagrams ready" );
     }
 
     // Prepare a vector of strings so the TCP payload can land exactly in the payload of the TCPSenderMessage
@@ -82,7 +79,7 @@ public:
     }
 
     // Give the Ethernet frame to the (student-written) NetworkInterface.
-    interface_.recv_frame( move( frame ) );
+    interface_.recv_frame( std::move( frame ) );
 
     // Read the resulting Internet datagram (if any). There may not be one (e.g. if the Ethernet frame
     // contained an ARP message), in which case, return empty optional.
@@ -90,15 +87,15 @@ public:
       return {};
     }
 
-    InternetDatagram dgram = move( interface_.datagrams_received().front() );
+    InternetDatagram dgram = std::move( interface_.datagrams_received().front() );
     interface_.datagrams_received().pop();
 
     if ( not interface_.datagrams_received().empty() ) {
-      throw runtime_error( "internal error: NetworkInterface unexpectedly has multiple datagrams ready" );
+      throw std::runtime_error( "internal error: NetworkInterface unexpectedly has multiple datagrams ready" );
     }
 
     // De-encapsulate TCP-in-IP (the same function is used in tcp_ipv4 used in checkpoint 3).
-    return unwrap_tcp_in_ip( move( dgram ) );
+    return unwrap_tcp_in_ip( std::move( dgram ) );
   }
 
   // For a given TCPMessage, encapsulate in IP, then deliver to (student-written) NetworkInterface to send.
@@ -120,19 +117,19 @@ private:
   struct Ethernet_over_UDP : public NetworkInterface::OutputPort
   {
     UDPSocket socket_ {};
-    optional<Address> physical_dest_ {};
+    std::optional<Address> physical_dest_ {};
 
     bool is_connected() const { return physical_dest_.has_value(); }
     void connect( const Address& physical_dest )
     {
-      cerr << "DEBUG: Initiating physical tunnel to " << physical_dest.to_string() << ".\n";
+      std::cerr << "DEBUG: Initiating physical tunnel to " << physical_dest.to_string() << ".\n";
       physical_dest_.emplace( physical_dest );
     }
 
     void transmit( const NetworkInterface& n [[maybe_unused]], const EthernetFrame& x ) override
     {
       if ( not is_connected() ) {
-        throw runtime_error( "attempt to transmit on unconnected Ethernet-over-UDP port" );
+        throw std::runtime_error( "attempt to transmit on unconnected Ethernet-over-UDP port" );
       }
 
       socket_.send( serialize( x ), physical_dest_ );
@@ -151,10 +148,10 @@ private:
     last_tick_ = new_tick;
   }
 
-  shared_ptr<Ethernet_over_UDP> output_ = make_shared<Ethernet_over_UDP>();
+  std::shared_ptr<Ethernet_over_UDP> output_ = std::make_shared<Ethernet_over_UDP>();
   NetworkInterface interface_;
   Address next_hop_;
-  vector<string> incoming_datagram_ {};
+  std::vector<std::string> incoming_datagram_ {};
   size_t last_tick_ = timestamp_ms();
 };
 
@@ -183,9 +180,9 @@ public:
 
     FdAdapterConfig multiplexer_config;
 
-    virtual_src_ = Address { virtual_src_.ip(), static_cast<uint16_t>( random_device()() ) };
+    virtual_src_ = Address { virtual_src_.ip(), static_cast<uint16_t>( std::random_device()() ) };
 
-    cerr << "DEBUG: Connecting from " << virtual_src_.to_string() << "...\n";
+    std::cerr << "DEBUG: Connecting from " << virtual_src_.to_string() << "...\n";
     multiplexer_config.source = virtual_src_;
     multiplexer_config.destination = virtual_dest;
 
@@ -197,7 +194,7 @@ public:
   void bind( const Address& virtual_src ) // NOLINT(*-swappable-*)
   {
     if ( virtual_src.ip() != virtual_src_.ip() and virtual_src.ip() != "0.0.0.0" ) {
-      throw runtime_error( "Cannot bind to " + virtual_src.to_string() );
+      throw std::runtime_error( "Cannot bind to " + virtual_src.to_string() );
     }
     virtual_src_ = Address { virtual_src_.ip(), virtual_src.port() };
   }
@@ -215,11 +212,11 @@ private:
 };
 
 // Turn a string like "1.2.3.4:5050" into an Address object.
-inline Address parse_ip_port( const string& ip_port )
+inline Address parse_ip_port( const std::string& ip_port )
 {
   const auto idx = ip_port.find_first_of( ':' );
-  if ( idx == string_view::npos ) {
-    throw runtime_error( "could not parse IP:port from \"" + ip_port + "\"" );
+  if ( idx == std::string_view::npos ) {
+    throw std::runtime_error( "could not parse IP:port from \"" + ip_port + "\"" );
   }
   return { ip_port.substr( 0, idx ), ip_port.substr( idx + 1 ) };
 }
