@@ -5,7 +5,7 @@ add_library(stream_sanitized EXCLUDE_FROM_ALL STATIC bidirectional_stream_copy.c
 target_compile_options(stream_sanitized PUBLIC ${SANITIZING_FLAGS})
 
 macro(add_app exec_name)
-  add_executable("${exec_name}" "${exec_name}.cc")
+  add_executable("${exec_name}" "${exec_name}.cc" ${ARGN})
   target_link_libraries("${exec_name}" stream_copy)
   target_link_libraries("${exec_name}" imp_debug)
   target_link_libraries("${exec_name}" util_debug)

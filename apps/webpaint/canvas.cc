@@ -1,5 +1,6 @@
 #include "canvas.hh"
 
+#include <cstddef>
 #include <stdexcept>
 
 using namespace std;
@@ -43,3 +44,4 @@ void Cell::string_to_cell( const string& str )
   version = stoull( substrs[2] );
 }
 
+Canvas::Canvas( size_t width, size_t height ) : cells_( width * height ), width_( width ), height_( height ) {}

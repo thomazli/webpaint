@@ -6,9 +6,9 @@
 #include <string>
 
 struct Cell {
-    uint16_t pos;
-    std::string color;
-    uint64_t version;
+    uint16_t pos {};
+    std::string color {};
+    uint64_t version {};
 
     std::string cell_to_string() const;
     void string_to_cell(const std::string& str);
