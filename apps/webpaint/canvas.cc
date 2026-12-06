@@ -45,3 +45,34 @@ void Cell::string_to_cell( const string& str )
 }
 
 Canvas::Canvas( size_t width, size_t height ) : cells_( width * height ), width_( width ), height_( height ) {}
+
+Cell Canvas::paint_cell( uint16_t pos, const std::string& color )
+{
+  Cell& cell = cells_.at( pos );
+
+  clock_ += 1;
+
+  cell.pos = pos;
+  cell.color = color;
+  cell.version = clock_;
+  return cell;
+}
+
+bool Canvas::apply_update( const Cell& new_cell )
+{
+  Cell& cur_cell = cells_.at( new_cell.pos );
+
+  clock_ = max( clock_, new_cell.version ) + 1;
+
+  if ( new_cell.version > cur_cell.version
+       || ( new_cell.version == cur_cell.version && new_cell.color > cur_cell.color ) ) {
+    cur_cell = new_cell;
+    return true;
+  } else {
+    return false;
+  }
+}
+
+const Cell& Canvas::get_cell(uint16_t pos) const {
+  return cells_.at(pos);
+}

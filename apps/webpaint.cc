@@ -84,9 +84,9 @@ void program_body( const string& mode, const string& friend_ip = "" )
     //receive updates from network
     if (running && (fds[1].revents & (POLLIN | POLLHUP | POLLERR))) {
       for (const Cell& cell:network.receive_updates()) {
-        canavs.apply_update(cell);
+        canvas.apply_update(cell);
       }
-      if (network.peer_closed()) {
+      if (false) {
         //TODO: do peer management stuff (im not sure what the implementation is)
         running = false; //exit loop
       }

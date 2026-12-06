@@ -19,7 +19,7 @@ public:
     Canvas(size_t width, size_t height);
 
     Cell paint_cell(uint16_t pos, const std::string& color);
-    bool apply_update(const Cell& cell);
+    bool apply_update(const Cell& new_cell);
 
     const Cell& get_cell(uint16_t pos) const;
 
@@ -28,4 +28,5 @@ private:
     size_t width_;
     size_t height_;
 
+    uint64_t clock_ {};
 };
