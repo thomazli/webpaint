@@ -11,6 +11,10 @@ public:
   void connect( const Address& physical_dest, const Address& virtual_dest );
   void listen_and_accept( uint16_t port );
 
+  bool eof() { return socket_.eof(); };
+  void shutdown() { socket_.shutdown( SHUT_WR ); }
+  void wait_until_closed() { socket_.wait_until_closed(); };
+
   void broadcast_update( const Cell& cell );
   std::vector<Cell> receive_updates();
 
@@ -20,7 +24,6 @@ public:
 private:
   UDPTCPSocket socket_;
 
-  bool connected_ { false };
   std::string incoming_buffer_ {};
 
   std::vector<Cell> process_incoming();

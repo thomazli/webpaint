@@ -18,8 +18,6 @@ void Network::connect( const Address& physical_dest, const Address& virtual_dest
 {
   socket_.connect( physical_dest, virtual_dest );
 
-  connected_ = true;
-
   cout << "Connected to " << socket_.peer_address().to_string() << endl;
 }
 
@@ -27,8 +25,6 @@ void Network::listen_and_accept( uint16_t port )
 {
   socket_.bind( Address { "0", port } );
   socket_.listen_and_accept();
-
-  connected_ = true;
 
   cout << "Connected to " << socket_.peer_address().to_string() << endl;
 }

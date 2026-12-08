@@ -74,6 +74,7 @@ void program_body( const string& mode, const string& friend_ip = "" )
       const UserInput input = ui.get_input();      // get keyboard input
       if ( input.type == UserInput::Type::Quit ) { // if user pressed ctrl-q to quit:
         running = false;                           // exit loop
+
       } else if ( input.type == UserInput::Type::Paint ) {                     // if user pressed space to paint:
         const Cell updated_cell = canvas.paint_cell( input.pos, input.color ); // paint to the array using input
         network.broadcast_update( updated_cell );                              // broadcast to peer/friend
@@ -85,9 +86,8 @@ void program_body( const string& mode, const string& friend_ip = "" )
       for ( const Cell& cell : network.receive_updates() ) {
         canvas.apply_update( cell );
       }
-      if ( false ) {
-        // TODO: do peer management stuff (im not sure what the implementation is)
-        running = false; // exit loop
+      if ( network.eof() ) { // peer exited
+        running = false;     // exit loop
       }
     }
 
@@ -95,6 +95,10 @@ void program_body( const string& mode, const string& friend_ip = "" )
       ui.render( canvas ); // update screen render
     }
   }
+
+  // wait until TCP connection gracefully closes
+  network.shutdown();
+  network.wait_until_closed();
 }
 
 }
